@@ -1,0 +1,8 @@
+# Keep shared source and expected outputs consistent across platforms.
+* text=auto eol=lf
+
+# Preserve the provided raw dataset byte-for-byte, including its checksum.
+"data/100 Sales Records.csv" -text whitespace=cr-at-eol
+
+# This fixture deliberately includes trailing spaces to test trimming.
+tests/fixtures/sales-input.csv whitespace=-blank-at-eol

@@ -1,0 +1,18 @@
+{
+  "input_rows": 14,
+  "cleaned_rows": 4,
+  "duplicate_rows": 1,
+  "rejected_rows": 9,
+  "diagnostics": [
+    { "data_row": 2, "reason": "DUPLICATE_RECORD" },
+    { "data_row": 5, "reason": "MISSING_REQUIRED" },
+    { "data_row": 6, "reason": "INVALID_DATE" },
+    { "data_row": 7, "reason": "INVALID_NUMBER" },
+    { "data_row": 8, "reason": "INVALID_NUMBER" },
+    { "data_row": 9, "reason": "SHIP_BEFORE_ORDER" },
+    { "data_row": 10, "reason": "CONFLICTING_ORDER_ID" },
+    { "data_row": 11, "reason": "CONFLICTING_ORDER_ID" },
+    { "data_row": 12, "reason": "INVALID_NUMBER" },
+    { "data_row": 13, "reason": "MISSING_REQUIRED" }
+  ]
+}

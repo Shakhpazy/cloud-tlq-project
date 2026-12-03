@@ -1,0 +1,11 @@
+{
+  "contract_version": 1,
+  "run_id": "demo-001",
+  "implementation": "python",
+  "stage": "transform",
+  "status": "error",
+  "error": {
+    "code": "INPUT_FORMAT_ERROR",
+    "message": "Input CSV header does not match the required 14 columns."
+  }
+}

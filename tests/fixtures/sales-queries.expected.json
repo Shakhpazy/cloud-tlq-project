@@ -1,0 +1,27 @@
+{
+  "monthly-revenue": [
+    { "order_month": "2024-02", "order_count": 1, "total_revenue_cents": 202 },
+    { "order_month": "2025-01", "order_count": 1, "total_revenue_cents": 25500 },
+    { "order_month": "2025-02", "order_count": 1, "total_revenue_cents": 3000 },
+    { "order_month": "2025-03", "order_count": 1, "total_revenue_cents": 0 }
+  ],
+  "revenue-profit-by-region": [
+    { "region": "Asia", "order_count": 2, "total_revenue_cents": 202, "total_profit_cents": 102 },
+    { "region": "Europe", "order_count": 1, "total_revenue_cents": 25500, "total_profit_cents": 10500 },
+    { "region": "North America", "order_count": 1, "total_revenue_cents": 3000, "total_profit_cents": -600 }
+  ],
+  "sales-by-country": [
+    { "country": "France", "total_units_sold": 10, "total_revenue_cents": 25500, "total_profit_cents": 10500 },
+    { "country": "Japan", "total_units_sold": 2, "total_revenue_cents": 202, "total_profit_cents": 102 },
+    { "country": "United States", "total_units_sold": 3, "total_revenue_cents": 3000, "total_profit_cents": -600 }
+  ],
+  "sales-by-item-type": [
+    { "item_type": "Beverages", "total_units_sold": 10, "total_revenue_cents": 25500, "total_profit_cents": 10500 },
+    { "item_type": "Clothes", "total_units_sold": 0, "total_revenue_cents": 0, "total_profit_cents": 0 },
+    { "item_type": "Snacks", "total_units_sold": 5, "total_revenue_cents": 3202, "total_profit_cents": -498 }
+  ],
+  "units-by-sales-channel": [
+    { "sales_channel": "Offline", "total_units_sold": 3 },
+    { "sales_channel": "Online", "total_units_sold": 12 }
+  ]
+}

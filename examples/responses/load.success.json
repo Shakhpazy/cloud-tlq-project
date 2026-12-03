@@ -1,0 +1,14 @@
+{
+  "contract_version": 1,
+  "run_id": "demo-001",
+  "implementation": "python",
+  "stage": "load",
+  "status": "ok",
+  "output": {
+    "bucket": "replace-with-project-bucket",
+    "key": "runs/demo-001/python/sales.sqlite"
+  },
+  "counts": {
+    "loaded_rows": 4
+  }
+}

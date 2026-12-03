@@ -1,0 +1,5 @@
+Region,Country,Item Type,Sales Channel,Order Priority,Order Date,Order ID,Ship Date,Units Sold,Unit Price,Unit Cost,Total Revenue,Total Cost,Total Profit,Shipping Days
+Europe,France,Beverages,Online,H,2025-01-15,100001,2025-01-18,10,25.50,15.00,255.00,150.00,105.00,3
+North America,United States,Snacks,Offline,M,2025-02-01,100002,2025-02-03,3,10.00,12.00,30.00,36.00,-6.00,2
+Asia,Japan,Clothes,Online,L,2025-03-01,100003,2025-03-01,0,20.00,10.00,0.00,0.00,0.00,0
+Asia,Japan,Snacks,Online,C,2024-02-28,0010,2024-03-01,2,1.01,0.50,2.02,1.00,1.02,2

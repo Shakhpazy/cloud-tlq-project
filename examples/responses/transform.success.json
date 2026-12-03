@@ -1,0 +1,21 @@
+{
+  "contract_version": 1,
+  "run_id": "demo-001",
+  "implementation": "python",
+  "stage": "transform",
+  "status": "ok",
+  "output": {
+    "bucket": "replace-with-project-bucket",
+    "key": "runs/demo-001/python/cleaned.csv"
+  },
+  "diagnostics": {
+    "bucket": "replace-with-project-bucket",
+    "key": "runs/demo-001/python/diagnostics.json"
+  },
+  "counts": {
+    "input_rows": 14,
+    "cleaned_rows": 4,
+    "duplicate_rows": 1,
+    "rejected_rows": 9
+  }
+}

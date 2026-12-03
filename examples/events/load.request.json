@@ -1,0 +1,13 @@
+{
+  "contract_version": 1,
+  "run_id": "demo-001",
+  "stage": "load",
+  "input": {
+    "bucket": "replace-with-project-bucket",
+    "key": "runs/demo-001/python/cleaned.csv"
+  },
+  "output": {
+    "bucket": "replace-with-project-bucket",
+    "prefix": "runs/demo-001/python/"
+  }
+}

@@ -1,0 +1,15 @@
+Region,Country,Item Type,Sales Channel,Order Priority,Order Date,Order ID,Ship Date,Units Sold,Unit Price,Unit Cost,Total Revenue,Total Cost,Total Profit
+Europe,France,Beverages,Online,H,1/15/2025,100001,1/18/2025,10,25.50,15.00,999.00,150.00,849.00
+ Europe , France , Beverages , Online , H , 1/15/2025 , 100001 , 1/18/2025 , 10 , 25.50 , 15.00 , 999.00 , 150.00 , 849.00 
+North America,United States,Snacks,Offline,M,2/1/2025,100002,2/3/2025,3,10.00,12.00,30.00,36.00,-6.00
+Asia,Japan,Clothes,Online,L,3/1/2025,100003,3/1/2025,0,20.00,10.00,0.00,0.00,0.00
+Europe,,Beverages,Online,H,1/15/2025,100004,1/18/2025,10,25.50,15.00,255.00,150.00,105.00
+Europe,France,Beverages,Online,H,2/30/2025,100005,3/3/2025,10,25.50,15.00,255.00,150.00,105.00
+Europe,France,Beverages,Online,H,1/15/2025,100006,1/18/2025,2.5,25.50,15.00,255.00,150.00,105.00
+Europe,France,Beverages,Online,H,1/15/2025,100007,1/18/2025,10,-25.50,15.00,255.00,150.00,105.00
+Europe,France,Beverages,Online,H,1/15/2025,100008,1/14/2025,10,25.50,15.00,255.00,150.00,105.00
+Europe,Spain,Beverages,Online,H,1/15/2025,200001,1/18/2025,10,25.50,15.00,255.00,150.00,105.00
+Europe,Portugal,Beverages,Online,H,1/15/2025,200001,1/18/2025,10,25.50,15.00,255.00,150.00,105.00
+Europe,France,Beverages,Online,H,1/15/2025,100009,1/18/2025,10,NaN,15.00,255.00,150.00,105.00
+Europe,France,Beverages,Online,H,1/15/2025,,1/18/2025,10,25.50,15.00,255.00,150.00,105.00
+Asia,Japan,Snacks,Online,C,2/28/2024,0010,3/1/2024,2,1.005,0.50,2.01,1.00,1.01

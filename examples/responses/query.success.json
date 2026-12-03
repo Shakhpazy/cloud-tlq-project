@@ -1,0 +1,14 @@
+{
+  "contract_version": 1,
+  "run_id": "demo-001",
+  "implementation": "python",
+  "stage": "query",
+  "status": "ok",
+  "output": {
+    "bucket": "replace-with-project-bucket",
+    "key": "runs/demo-001/python/query-results.json"
+  },
+  "counts": {
+    "queries_executed": 5
+  }
+}
