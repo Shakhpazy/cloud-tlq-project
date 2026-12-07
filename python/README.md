@@ -1,63 +1,153 @@
-# Python implementation workspace
 
-Owner: Python teammate. Fill in the three stages, language-specific tests,
-dependencies, and package instructions. This is a folder scaffold only;
-no Python code or dependency configuration has been added.
+# Python TLQ Implementation
 
-## Start here with your coding agent
+Course: TCSS 462
+Runtime: Python 3.12
+Tested environment: Python 3.12.3, SQLite 3.45.1, boto3 1.34.46
 
-Open the whole cloned repo, not just this folder. Give your agent this prompt:
+## Overview
 
-> Read the root AGENTS.md, this Python README, and all three shared contracts it
-> links to. Implement and test the Python Transform, Load, and Query Lambda
-> handlers in the Python workspace. Follow the shared SQL, fixture expectations,
-> request/response formats, and configuration rules. Keep shared files and the
-> Java workspace unchanged. Test locally without deploying AWS resources.
-> Document exact environment setup, test, and packaging commands, handler
-> identifiers, dependencies, and artifact paths in this README. Report any
-> contract conflict instead of changing expected results to fit the implementation.
+This folder contains the Python implementations of three separate Lambda stages:
 
-[AGENTS.md](../AGENTS.md) defines the detailed ownership and verification checklist.
+1. Transform: validates and cleans the sales CSV.
+2. Load: loads cleaned CSV records into SQLite.
+3. Query: executes five shared SQL queries and produces JSON results.
 
-## Layout
+An external caller invokes the stages sequentially. The handlers do not
+invoke one another.
 
-- [src/tlq/transform/](src/tlq/transform/): Transform stage.
-- [src/tlq/load/](src/tlq/load/): Load stage.
-- [src/tlq/query/](src/tlq/query/): Query stage.
-- [tests/](tests/): Python implementation tests.
+## Project layout
 
-Empty folders contain `.gitkeep` placeholders so Git preserves the layout.
-Remove a placeholder when adding real files to its folder. Add Python package
-files and import configuration when implementing; the scaffold is not runnable.
+- `src/tlq/transform/handler.py` - Transform handler.
+- `src/tlq/load/handler.py` - Load handler.
+- `src/tlq/query/handler.py` - Query handler.
+- `tests/` - Python unit tests.
+- `package.py` - Creates the local Lambda deployment ZIP.
 
-## Shared inputs
+The shared SQL files remain in the repository's root `sql/` directory.
+They are included in the generated deployment package.
 
-Follow the [CSV contract](../docs/data-contract.md) and
-[database/query contract](../docs/database-contract.md), plus the
-[Lambda request/response and configuration contract](../docs/pipeline-contract.md).
-Use the existing
-[shared SQL](../sql/), [provided dataset](../data/100%20Sales%20Records.csv),
-and [test fixtures](../tests/fixtures/). Include the shared SQL files in the
-deployment package from those source files; do not maintain separately edited
-Python-specific SQL sources.
-The root [shared SQL tests](../tests/test_shared_sql.py) stay separate from
-this implementation's tests.
+## Requirements
 
-## To fill in before handoff
+- Python 3.12 or newer.
+- SQLite 3.37.0 or newer.
+- boto3 1.34.46 for Lambda S3 operations.
+- Python standard-library modules for local tests and packaging.
 
-- Chosen Python runtime, environment setup, and dependency versions.
-- Local test commands and package/import setup.
-- Lambda handler identifiers for Transform, Load, and Query.
-- Required configuration and how to package dependencies and shared SQL.
-- Deployment artifact path(s) and test results for the deployment owner.
-- AI assistance log: displayed model/version, date, coding/debugging/test/review
-  purpose, affected work, accepted suggestions, and validation. Record completed
-  code reviews separately from coding assistance; do not claim proposed models
-  were used unless they actually were.
+The local unit tests do not require AWS credentials or deployed AWS resources.
+boto3 is imported by the Lambda handlers when they perform S3 operations.
 
-Use the shared [request examples](../examples/events/) and
-[response examples](../examples/responses/) with `TLQ_IMPLEMENTATION=python`.
-Configure `TLQ_SQL_DIR` for Load/Query and include the shared SQL as a readable
-directory in the deployment package. Replace the placeholder bucket when the
-deployment owner supplies the real one; do not hard-code example row counts.
-Record any proposed contract changes for team agreement before implementing them.
+## Running the Python tests
+
+From the repository root:
+
+```bash
+PYTHONPATH=python/src python3 -m unittest discover -s python/tests -v
+```
+
+## Running the shared SQL tests
+
+From the repository root:
+
+```bash
+python3 -m unittest discover -s tests -p "test_shared_sql.py" -v
+```
+
+## Syntax verification
+
+From the repository root:
+
+```bash
+python3 -m compileall -q python/src python/tests
+```
+
+## Lambda handlers
+
+| Stage | Handler |
+|---|---|
+| Transform | `tlq.transform.handler.lambda_handler` |
+| Load | `tlq.load.handler.lambda_handler` |
+| Query | `tlq.query.handler.lambda_handler` |
+
+All three handlers require:
+
+`TLQ_IMPLEMENTATION=python`
+
+Load and Query also require:
+
+`TLQ_SQL_DIR=sql`
+
+The SQL directory must contain `schema.sql`, `insert-sale.sql`, and
+the `queries/` directory.
+
+## Deployment package
+
+From the repository root, create the local deployment ZIP:
+
+```bash
+python3 python/package.py
+```
+
+The script creates:
+
+`build/python-lambda.zip`
+
+The ZIP contains this structure:
+
+```text
+tlq/
+  __init__.py
+  transform/
+  load/
+  query/
+sql/
+  schema.sql
+  insert-sale.sql
+  queries/
+```
+
+The shared SQL directory is packaged at the ZIP root so that
+`TLQ_SQL_DIR=sql` resolves correctly.
+
+To list the ZIP contents:
+
+```bash
+python3 -m zipfile -l build/python-lambda.zip
+```
+
+To verify all three handlers can be imported from the ZIP:
+
+```bash
+PYTHONPATH=build/python-lambda.zip python3 -c "from tlq.transform.handler import lambda_handler as t; from tlq.load.handler import lambda_handler as l; from tlq.query.handler import lambda_handler as q; print('All three Lambda handlers imported successfully.')"
+```
+
+The ZIP is built locally. This command does not deploy AWS resources.
+
+## Pipeline artifacts
+
+- Transform: `cleaned.csv` and `diagnostics.json`
+- Load: `sales.sqlite`
+- Query: `query-results.json`
+
+The handlers use the shared pipeline event contract and write artifacts
+to the configured S3 output location.
+
+## Validation performed
+
+- Python unit tests: 7 passed.
+- Shared SQL tests: 7 passed.
+- Python syntax compilation: passed.
+- Original 100-row dataset: 100 cleaned, 0 duplicates, 0 rejected.
+- Local end-to-end Transform, Load, and Query execution: passed.
+- Deployment ZIP creation and contents verification: passed.
+- All three handler imports from the ZIP: passed.
+
+All validation was performed locally. No AWS deployment or performance
+benchmark is claimed by this README.
+
+## AI assistance disclosure
+
+ChatGPT (GPT-6) was used on December 3, 2026, for implementation guidance,
+debugging, test troubleshooting, packaging assistance, and documentation
+assistance. The implementation was tested locally using the commands
+documented above.
