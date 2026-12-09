@@ -9,7 +9,8 @@ Give your agent access to the whole cloned repository, then have it read
 [AGENTS.md](AGENTS.md) and the [Python README](python/README.md) or
 [Java README](java/README.md). The shared contracts, SQL, examples, and fixture
 expectations stay at the repo root; the language folder alone is not enough.
-Each language README includes a starter prompt and a handoff checklist.
+Each language README documents handlers, dependencies, local tests, and packaging.
+The [benchmark guide](docs/benchmarking.md) documents the deployed setup and runners.
 
 ## Pipeline
 
@@ -35,17 +36,16 @@ Each language README includes a starter prompt and a handoff checklist.
   document AI code review and differences that could bias the benchmark.
 
 Use the [shared CSV format and cleaning rules](docs/data-contract.md) before
-implementing either version. Teammate names and the team lead will be assigned
-explicitly. Both implementations must
-also follow the [database and query contract](docs/database-contract.md), using
+modifying either version. Both implementations must also follow the [database and query contract](docs/database-contract.md), using
 the [shared schema](sql/schema.sql) and [SQL queries](sql/queries/).
 
 The [pipeline contract](docs/pipeline-contract.md) defines Lambda request and
 response JSON, S3 artifact names, errors, and required configuration. Use the
 [request examples](examples/events/) and [response examples](examples/responses/)
 when implementing the handlers. They use a placeholder bucket and the synthetic
-fixture; actual deployed inputs are documented in the benchmark guide. The deployment owner invokes each
-stage sequentially and keeps Java/Python outputs in separate prefixes.
+fixture; actual deployed inputs are documented in the benchmark guide. The
+external runner invokes each stage sequentially and keeps Java/Python outputs
+in separate prefixes.
 
 ## Correctness before benchmarking
 
@@ -104,7 +104,36 @@ configured limit. This capacity pilot is excluded from successful-run averages.
 - [Full warm-up and ten-trial batch runner](benchmark_all.py)
 - [Benchmark data and summaries in Google Sheets](https://docs.google.com/spreadsheets/d/175rlV3cJBdMm3aihDKWI7d7EwCS6Rl27GBjsSWsN63M)
 
-Shared contracts and SQL are unchanged. See the language READMEs for local
-implementation tests and packaging instructions. Historical local handoff notes
-in those READMEs describe the earlier handoff; the benchmark guide records the
-subsequent AWS runs.
+The shared cleaning rules, interfaces, and SQL remain unchanged. The language
+READMEs distinguish local implementation tests from completed AWS benchmarking.
+The repeated measurements did not report initialization durations; this is not
+a repeated forced-cold-start study. See the benchmark guide for fairness limits.
+
+## Local checks and automatic invocation
+
+Run from the repository root:
+
+```bash
+PYTHONPATH=python/src python3 -m unittest discover -s python/tests -v
+python3 -m unittest discover -s tests -v
+python3 python/package.py
+```
+
+Build Java separately with `cd java` followed by `bash scripts/package.sh`.
+Packaging alone does not update AWS. Retain the actual deployed ZIPs: the runner
+checks their hashes against all six deployed functions.
+
+Once AWS credentials, S3 inputs, deployment hashes, and settings are verified:
+
+```bash
+# One paired Java/Python pipeline trial on the 100-row baseline
+python3 run_tlq.py --bucket YOUR_BUCKET --key input/sales.csv --rows 100 --runs 1
+
+# One warm-up plus ten measured paired trials at each of eight sizes
+python3 benchmark_all.py --bucket YOUR_BUCKET --region us-east-2
+```
+
+These commands invoke live AWS resources and incur usage charges. They are for
+reproduction or new experiments; the completed batch does not need to be rerun
+to update documentation. Large datasets stay in S3, and generated packages and
+local benchmark evidence are excluded from Git.

@@ -91,6 +91,10 @@ python -m unittest discover -s tests -p "test_shared_sql.py" -v
 
 These tests validate the shared schema, CSV-to-database mapping, and queries.
 They do not implement either teammate's Lambda functions or prove Java/Python
-equivalence. Later, both implementations must produce matching cleaned CSV,
+equivalence. Both implementations must produce matching cleaned CSV,
 diagnostics, logical table contents (ordered by Order ID as text), and query JSON
 for the same inputs before benchmarking. Do not compare database file bytes.
+
+For completed AWS comparisons, measured settings, and evidence limitations, see
+[benchmarking notes](benchmarking.md). The schema and query rules above remain
+the common specification.

@@ -1,6 +1,7 @@
 # Shared Lambda pipeline contract (v1)
 
-This defines the interfaces to implement, not an already deployed pipeline.
+This defines the common interfaces used by the deployed pipeline. Deployment
+settings and completed measurements are recorded in [benchmarking notes](benchmarking.md).
 The same request and response format applies to Java and Python. Each language
 has three separate functions: Transform, Load, and Query. There are no HTTP
 endpoints or S3 event-notification handlers in this initial design.
@@ -53,7 +54,8 @@ sequenceDiagram
 See the example [Transform](../examples/events/transform.request.json),
 [Load](../examples/events/load.request.json), and
 [Query](../examples/events/query.request.json) requests. These examples use the
-14-row synthetic fixture. The bucket is a placeholder; nothing is uploaded.
+14-row synthetic fixture. Their bucket names are placeholders; replace them
+with the actual S3 bucket. Deployed dataset keys are listed in the benchmark guide.
 
 Every request is one JSON object with exactly these five properties:
 
@@ -80,7 +82,8 @@ For the provided dataset, change Transform's input key to
 `inputs/100 Sales Records.csv`. For Java, use `runs/demo-001/java/` instead of
 `runs/demo-001/python/` and invoke the Java functions. Keep the raw input location
 identical for both languages. The caller must upload the appropriate local input
-to the specified S3 key when deployment begins.
+to the specified S3 key before invoking a pipeline. The measured baseline used
+`input/sales.csv`; literal input keys come from the caller, not from the handler.
 
 ## Artifacts and success responses
 
@@ -184,7 +187,8 @@ stage. Each teammate must explain how their package exposes those files as a
 readable directory. Do not expect a path to the developer's repo on Lambda.
 There is no default bucket/key environment variable: destinations come from the
 required request fields. The deployment owner supplies function names, role,
-region, memory, architecture, timeout, and temporary storage settings later.
+region, memory, architecture, timeout, and temporary storage settings. The
+completed measured setup is recorded in the benchmark guide.
 
 Use the Lambda-provided `AWS_REGION` and execution-role credentials; do not
 configure static keys in examples or the repo. SDK retry configuration above
@@ -195,8 +199,11 @@ Teammates must supply handler identifiers, dependency versions (including
 SQLite), local test commands, artifact paths, and packaging instructions. Before
 benchmarking, test each stage against these events and the shared fixtures,
 compare artifacts, and verify counts match across the complete pipeline. This
-document and examples do not prove the functions work; implementations and an
-end-to-end equivalence runner are still to be written.
+document and examples define the specification, not executable evidence. Both
+implementations and the automatic [invocation runner](../run_tlq.py) now exist.
+The runner checks envelopes, counts, output references, and REPORT metrics;
+artifact comparisons remain a separate correctness check described in the
+benchmark guide.
 
 AWS references: [synchronous Invoke and error reporting](https://docs.aws.amazon.com/lambda/latest/api/API_Invoke.html),
 [environment variables](https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html).

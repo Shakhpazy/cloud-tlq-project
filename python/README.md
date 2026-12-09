@@ -75,7 +75,8 @@ All three handlers require:
 
 Load and Query also require:
 
-`TLQ_SQL_DIR=sql`
+`TLQ_SQL_DIR=/var/task/sql` for the measured AWS deployment.
+A relative `TLQ_SQL_DIR=sql` also resolves the packaged directory.
 
 The SQL directory must contain `schema.sql`, `insert-sale.sql`, and
 the `queries/` directory.
@@ -106,8 +107,9 @@ sql/
   queries/
 ```
 
-The shared SQL directory is packaged at the ZIP root so that
-`TLQ_SQL_DIR=sql` resolves correctly.
+The shared SQL directory is packaged at the ZIP root. The measured deployment
+uses `TLQ_SQL_DIR=/var/task/sql` to select that directory explicitly; local
+package-root execution can use `TLQ_SQL_DIR=sql`.
 
 To list the ZIP contents:
 
@@ -134,7 +136,7 @@ to the configured S3 output location.
 
 ## Validation performed
 
-- Python unit tests: 7 passed.
+- Python unit tests, including file I/O regressions: 12 passed.
 - Shared SQL tests: 7 passed.
 - Python syntax compilation: passed.
 - Original 100-row dataset: 100 cleaned, 0 duplicates, 0 rejected.
@@ -142,8 +144,29 @@ to the configured S3 output location.
 - Deployment ZIP creation and contents verification: passed.
 - All three handler imports from the ZIP: passed.
 
-All validation was performed locally. No AWS deployment or performance
-benchmark is claimed by this README.
+The checks above are local tests. Subsequent AWS deployment and benchmarking
+are documented below and in the [benchmark guide](../docs/benchmarking.md).
+
+## Completed AWS deployment and benchmarks
+
+The functions `tlq-python-transform`, `tlq-python-load`, and `tlq-python-query`
+were deployed in us-east-2 using this file-backed Transform update. The final
+measured setup used Python 3.12, ARM64, 3008 MB memory, a 300-second timeout,
+512 MB temporary storage, and SnapStart disabled. Load and Query used
+`TLQ_SQL_DIR=/var/task/sql`; all functions used `TLQ_IMPLEMENTATION=python`.
+The measured environment set `AWS_RETRY_MODE=standard` and `AWS_MAX_ATTEMPTS=3`.
+
+Eight sizes from 100 to 1000000 raw records completed ten measured Python
+pipelines each, following a separate warm-up. The 1500000-record capacity pilot
+timed out in Transform at the configured limit and is excluded from means.
+These results compare the tested implementations and configuration, not the
+languages in general. Earlier timings preceded this memory change or used
+different memory allocations and must remain separate.
+
+Use [run_tlq.py](../run_tlq.py) for individual paired trials and
+[benchmark_all.py](../benchmark_all.py) for the automatic full batch.
+See the [benchmark guide](../docs/benchmarking.md) for exact commands, hash
+checks, expected cleaned counts, saved evidence, and fairness limitations.
 
 ## AI assistance disclosure
 

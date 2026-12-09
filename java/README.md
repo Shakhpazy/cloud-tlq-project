@@ -3,7 +3,7 @@
 # Java implementation workspace
 
 **Owner:** Aileen
-**Status:** Implemented, locally tested, and packaged for AWS Lambda
+**Status:** Implemented, locally tested, deployed, and benchmarked on AWS Lambda
 **Language:** Java 25
 **Build tool:** Maven
 
@@ -19,7 +19,10 @@ Each stage is implemented as a separate AWS Lambda handler. The handlers use S3 
 
 The Java implementation follows the shared project contracts and uses the shared SQL files, fixtures, and original 100-row dataset. It does not maintain separate Java-specific SQL definitions.
 
-**AWS deployment and integration have not been performed by this workspace.** The deployment package is prepared for handoff to the repository owner / AWS integration teammate, who is responsible for configuring and testing the functions in AWS.
+The shared setup owner subsequently deployed all three Java functions and
+collected the AWS benchmark batch. The local verification results below describe
+the original implementation tests; the [benchmark guide](../docs/benchmarking.md)
+records the separate AWS deployment, repeated measurements, and limitations.
 
 ## Project layout
 
@@ -207,18 +210,28 @@ The local handler tests use fake object storage. They do not constitute an AWS d
 
 The generated JAR was also inspected to verify that all three Lambda handler classes and the AWS Lambda `RequestHandler` interface are included. The deployment ZIP was inspected to verify that the JAR and shared SQL files are present.
 
-## Remaining AWS integration work
+## Completed AWS deployment and benchmarks
 
-The Java workspace is packaged for handoff. The repository owner / AWS integration teammate is responsible for:
+The functions `tlq-java-transform`, `tlq-java-load`, and `tlq-java-query` were
+invoked in us-east-2 with Java 25, ARM64, 3008 MB memory, a 300-second timeout,
+512 MB temporary storage, and SnapStart disabled. The environment used
+`TLQ_IMPLEMENTATION=java` and the packaged `TLQ_SQL_DIR=sql` directory.
 
-- Creating or configuring the three AWS Lambda functions.
-- Selecting the Java 25 runtime and the corresponding handler identifier for each function.
-- Uploading the Java deployment ZIP.
-- Configuring the required environment variables.
-- Configuring S3 permissions and other AWS resources.
-- Running live AWS/S3 integration tests and verifying the complete pipeline.
+Eight input sizes from 100 to 1000000 raw records completed ten measured Java
+pipelines each, following a separate warm-up. Java also completed the
+1500000-record capacity pilot. Python Transform timed out in that pilot;
+keep it separate from the eight-size repeated comparison.
 
-No AWS deployment or live AWS integration test is claimed as complete by this workspace.
+The Java implementation source was unchanged during the Python file I/O memory
+fix. Both versions use the shared contracts and SQL, but runtime, SDK, and
+SQLite implementation differences remain documented benchmark limitations.
+
+Use [run_tlq.py](../run_tlq.py) for paired single-dataset trials and
+[benchmark_all.py](../benchmark_all.py) for the warm-up and full measured batch.
+The historical deployed Java ZIP was named `java/target/tlq-java-aws.zip`, whereas
+`bash scripts/package.sh` produces `target/tlq-java-lambda.zip`. Use `--java-zip`
+when retaining the historical filename. ZIP hashes must match the deployed
+functions; see the [benchmark guide](../docs/benchmarking.md) before rerunning.
 
 ## Shared project references
 

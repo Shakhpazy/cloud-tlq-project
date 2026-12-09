@@ -104,5 +104,7 @@ boundary cases, then check both implementations against the expected results.
 Compare logical records and numeric values, not SQLite database bytes.
 
 The [database contract](database-contract.md) defines the shared SQLite schema,
-CSV field mapping, SQL queries, and query-result format. Shared SQL tests exist;
-no Java/Python implementation has passed equivalence checks yet.
+CSV field mapping, SQL queries, and query-result format. Shared SQL and language
+tests are implemented. AWS artifact comparisons and
+the final measured batch are described in [benchmarking notes](benchmarking.md);
+this contract defines the rules rather than serving as pass/fail evidence.

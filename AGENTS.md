@@ -2,8 +2,11 @@
 
 This is a three-person TCSS 462 project comparing equivalent Java and Python
 AWS Lambda Transform-Load-Query pipelines. Read the whole repository's shared
-contracts before implementing either language. The initial language folders
-are scaffolds, not working applications.
+contracts before modifying either language. Both language implementations are
+complete and deployed; the repository also contains automatic invocation runners.
+Read [benchmarking notes](docs/benchmarking.md) before changing measured code or
+collecting new timings. Preserve the distinction between final measured runs,
+warm-ups, and earlier pilots.
 
 ## Read first
 
@@ -90,4 +93,6 @@ Record the exact model/version actually used for AI review; proposed review
 models in the project README are not evidence of completed reviews.
 
 Do not claim cross-language equivalence or benchmark results from one language's
-tests. Those are verified by the shared setup owner once both versions exist.
+tests. The shared setup owner performed AWS artifact comparisons and collected the
+final measured batch; see [benchmarking notes](docs/benchmarking.md) for the
+evidence scope and limitations. Revalidate outputs after implementation changes.
