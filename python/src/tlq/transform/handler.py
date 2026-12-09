@@ -3,6 +3,8 @@ import io
 import json
 import os
 import re
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from collections import defaultdict
 from datetime import date
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, localcontext
@@ -326,8 +328,22 @@ def transform_csv(csv_bytes):
             "Input CSV must use UTF-8 encoding.",
         ) from exc
 
+    cleaned_output = io.StringIO(newline="")
+    diagnostics_output = io.StringIO()
+    counts = transform_stream(
+        io.StringIO(text, newline=""), cleaned_output, diagnostics_output
+    )
+    return (
+        cleaned_output.getvalue().encode("utf-8"),
+        diagnostics_output.getvalue().encode("utf-8"),
+        counts,
+    )
+
+
+def transform_stream(source, cleaned_output, diagnostics_output):
+    """Keep the existing cleaning passes; read/write through text streams."""
     reader = csv.reader(
-        io.StringIO(text, newline=""),
+        source,
         strict=True,
     )
 
@@ -418,6 +434,12 @@ def transform_csv(csv_bytes):
             for item in same_id_records:
                 item["reason"] = "CONFLICTING_ORDER_ID"
 
+    # These indexes are only needed for duplicate/conflict classification.
+    # Drop their references before constructing the cleaned records.
+    seen_records.clear()
+    records_by_id.clear()
+    valid_records.clear()
+
     cleaned_records = []
     duplicate_rows = 0
     rejected_rows = 0
@@ -444,10 +466,8 @@ def transform_csv(csv_bytes):
                 clean_record(item["record"])
             )
 
-    output = io.StringIO(newline="")
-
     writer = csv.DictWriter(
-        output,
+        cleaned_output,
         fieldnames=EXPECTED_HEADERS + ["Shipping Days"],
         lineterminator="\n",
     )
@@ -470,14 +490,29 @@ def transform_csv(csv_bytes):
         "diagnostics": diagnostics,
     }
 
-    cleaned_bytes = output.getvalue().encode("utf-8")
+    json.dump(diagnostics_document, diagnostics_output, indent=2)
+    return counts
 
-    diagnostics_bytes = json.dumps(
-        diagnostics_document,
-        indent=2,
-    ).encode("utf-8")
 
-    return cleaned_bytes, diagnostics_bytes, counts
+def transform_file(input_path, cleaned_path, diagnostics_path):
+    """Use invocation-local files, as the Java Transform handler does."""
+    try:
+        with (
+            input_path.open("r", encoding="utf-8-sig", newline="") as source,
+            cleaned_path.open("w", encoding="utf-8", newline="") as cleaned,
+            diagnostics_path.open("w", encoding="utf-8", newline="") as diagnostics,
+        ):
+            return transform_stream(source, cleaned, diagnostics)
+    except UnicodeDecodeError as exc:
+        raise ContractError(
+            "INPUT_FORMAT_ERROR",
+            "Input CSV must use UTF-8 encoding.",
+        ) from exc
+    except OSError as exc:
+        raise ContractError(
+            "STORAGE_ERROR",
+            "Unable to read or write local Transform files.",
+        ) from exc
 
 
 def error_response(
@@ -519,47 +554,55 @@ def lambda_handler(event, context):
 
         s3 = boto3.client("s3")
 
-        try:
-            response = s3.get_object(
-                Bucket=input_data["bucket"],
-                Key=input_data["key"],
-            )
-
-            csv_bytes = response["Body"].read()
-
-        except Exception as exc:
-            raise ContractError(
-                "STORAGE_ERROR",
-                "Unable to read the input CSV from S3.",
-            ) from exc
-
-        cleaned_bytes, diagnostics_bytes, counts = transform_csv(
-            csv_bytes
-        )
-
         cleaned_key = output_data["prefix"] + "cleaned.csv"
         diagnostics_key = output_data["prefix"] + "diagnostics.json"
 
-        try:
-            s3.put_object(
-                Bucket=output_data["bucket"],
-                Key=cleaned_key,
-                Body=cleaned_bytes,
-                ContentType="text/csv",
-            )
+        with TemporaryDirectory(prefix="tlq-transform-") as work_directory:
+            work = Path(work_directory)
+            input_path = work / "input.csv"
+            cleaned_path = work / "cleaned.csv"
+            diagnostics_path = work / "diagnostics.json"
 
-            s3.put_object(
-                Bucket=output_data["bucket"],
-                Key=diagnostics_key,
-                Body=diagnostics_bytes,
-                ContentType="application/json",
-            )
+            try:
+                response = s3.get_object(
+                    Bucket=input_data["bucket"],
+                    Key=input_data["key"],
+                )
+                body = response["Body"]
+                try:
+                    with input_path.open("wb") as destination:
+                        for chunk in body.iter_chunks(chunk_size=1024 * 1024):
+                            destination.write(chunk)
+                finally:
+                    body.close()
+            except Exception as exc:
+                raise ContractError(
+                    "STORAGE_ERROR",
+                    "Unable to read the input CSV from S3.",
+                ) from exc
 
-        except Exception as exc:
-            raise ContractError(
-                "STORAGE_ERROR",
-                "Unable to upload Transform output artifacts to S3.",
-            ) from exc
+            counts = transform_file(input_path, cleaned_path, diagnostics_path)
+
+            try:
+                with cleaned_path.open("rb") as cleaned:
+                    s3.put_object(
+                        Bucket=output_data["bucket"],
+                        Key=cleaned_key,
+                        Body=cleaned,
+                        ContentType="text/csv",
+                    )
+                with diagnostics_path.open("rb") as diagnostics:
+                    s3.put_object(
+                        Bucket=output_data["bucket"],
+                        Key=diagnostics_key,
+                        Body=diagnostics,
+                        ContentType="application/json",
+                    )
+            except Exception as exc:
+                raise ContractError(
+                    "STORAGE_ERROR",
+                    "Unable to upload Transform output artifacts to S3.",
+                ) from exc
 
         return {
             "contract_version": 1,

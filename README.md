@@ -30,7 +30,7 @@ Each language README includes a starter prompt and a handoff checklist.
   dependencies and packaging instructions.
 - Shared setup/deployment/benchmark owner (you): repo, README, pipeline spec,
   dataset contract, cleaning rules, SQLite schema, SQL queries, fixtures,
-  and cross-language equivalence checks. Later, deploy all six functions,
+  and cross-language equivalence checks. Deploy all six functions,
   configure S3 and permissions, run fair performance/cost comparisons, and
   document AI code review and differences that could bias the benchmark.
 
@@ -44,7 +44,7 @@ The [pipeline contract](docs/pipeline-contract.md) defines Lambda request and
 response JSON, S3 artifact names, errors, and required configuration. Use the
 [request examples](examples/events/) and [response examples](examples/responses/)
 when implementing the handlers. They use a placeholder bucket and the synthetic
-fixture; no AWS resources have been created. The deployment owner invokes each
+fixture; actual deployed inputs are documented in the benchmark guide. The deployment owner invokes each
 stage sequentially and keeps Java/Python outputs in separate prefixes.
 
 ## Correctness before benchmarking
@@ -87,20 +87,24 @@ Keep coding assistance and completed code reviews identifiable separately.
 
 ## Current status
 
-Local setup includes a [shared data contract](docs/data-contract.md) and
-[synthetic fixtures with expected outputs](tests/fixtures/), plus the provided
-[100-record baseline dataset](data/100%20Sales%20Records.csv). The
-[database contract](docs/database-contract.md), [shared SQL](sql/), and
-[shared SQL tests](tests/test_shared_sql.py) are ready for local validation:
+Both language implementations are deployed as six separate Lambda functions.
+The Python Transform uses invocation-local input/output files to reduce memory
+use while retaining the original cleaning rules and classification passes.
 
-```text
-python -m unittest discover -s tests -p "test_shared_sql.py" -v
-```
+The final measured batch used ARM64, 3008 MB memory, a 300-second timeout,
+512 MB temporary storage, and SnapStart disabled in us-east-2. Eight input sizes
+from 100 to 1,000,000 records were run with one warm-up and ten measured paired
+trials each. This produced 480 successful measured stage invocations and 160
+complete measured pipelines. Warm-ups and earlier pilots are kept separate.
+At 1,500,000 input records, Java completed; Python Transform timed out at the
+configured limit. This capacity pilot is excluded from successful-run averages.
 
-These tests require Python 3.12+ and SQLite 3.37.0+ with no extra packages.
-They validate shared SQL against expected fixtures, not either language's
-Lambda implementation. Next, teammates implement their functions against the
-shared contracts in the [Java](java/) and [Python](python/) scaffolds. Those
-folders currently contain layout placeholders and handoff instructions only.
-Then we add cross-language equivalence tests. No equivalence
-or benchmark results exist yet. AWS deployment and benchmarking come later.
+- [Benchmark commands, configuration, and limitations](docs/benchmarking.md)
+- [Single-dataset automatic TLQ invocation runner](run_tlq.py)
+- [Full warm-up and ten-trial batch runner](benchmark_all.py)
+- [Benchmark data and summaries in Google Sheets](https://docs.google.com/spreadsheets/d/175rlV3cJBdMm3aihDKWI7d7EwCS6Rl27GBjsSWsN63M)
+
+Shared contracts and SQL are unchanged. See the language READMEs for local
+implementation tests and packaging instructions. Historical local handoff notes
+in those READMEs describe the earlier handoff; the benchmark guide records the
+subsequent AWS runs.

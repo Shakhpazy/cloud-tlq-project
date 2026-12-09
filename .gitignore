@@ -1,2 +1,10 @@
 __pycache__/
 *.py[cod]
+
+# Generated packages, local benchmark evidence, and patch backups
+build/
+benchmark-results/
+*.before-count-fix
+
+# Keep additional raw datasets in S3 (the tracked baseline remains tracked).
+/data/*.csv

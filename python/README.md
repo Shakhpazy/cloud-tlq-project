@@ -151,3 +151,38 @@ ChatGPT (GPT-6) was used on December 3, 2026, for implementation guidance,
 debugging, test troubleshooting, packaging assistance, and documentation
 assistance. The implementation was tested locally using the commands
 documented above.
+
+## Transform file handling update (2026-12-08)
+
+The Lambda Transform handler now downloads S3 input to an invocation-specific
+local temporary file in bounded chunks, parses UTF-8 text from that file, writes
+cleaned CSV and diagnostics directly to local files, and uploads open binary
+files. Temporary files are removed on success and handled failures. This aligns
+artifact I/O with the Java handler. The original `transform_csv(bytes)` API is
+retained for local callers and tests; Lambda uses `transform_file` instead.
+
+Validation, exact duplicate classification, Order ID conflict detection,
+rounding, output ordering, and the retained list of cleaned records are unchanged.
+Duplicate/conflict lookup collections are released after classification, before
+building cleaned records. This is still an in-memory row-processing algorithm;
+it is not a constant-memory streaming transformation. No Java, Load, Query,
+shared SQL, fixture, or contract source was changed.
+
+Validation on Python 3.12.16: 12 Python tests and 7 shared SQL tests passed.
+The file-handler regression tests cover fixture answers, the original 100-row
+input, BOM/CRLF/quoted Unicode, malformed input without publishing artifacts,
+file uploads, cleanup, and repeated invocations. An isolated local comparison
+against the original Transform with 100,000 generated valid unique-ID records
+produced byte-identical cleaned CSV and diagnostics. Linux process peak RSS was
+397568 KiB before and 250884 KiB after. This is a local memory check, not an AWS
+performance benchmark or proof of large-dataset Java/Python equivalence.
+
+Rebuild the package and update all three Python deployments if the benchmark
+runner requires each deployment hash to match that one package. Keep earlier
+benchmark results identified as the original implementation. Recheck AWS
+artifacts and collect new timings after deployment; do not mix old/new timings.
+The existing Lambda environment overrides (including the absolute SQL directory
+used by Load/Query) are preserved by code-only deployment updates.
+
+ChatGPT assisted with this change and regression tests. The exact model/version
+was not independently recorded; no specific review model is claimed here.
